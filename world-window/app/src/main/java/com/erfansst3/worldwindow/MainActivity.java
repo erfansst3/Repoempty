@@ -190,8 +190,7 @@ public class MainActivity extends AppCompatActivity {
         if(tr==null)return fallback;
         JSONObject p=tr.optJSONObject("per");
         if(p==null)p=tr.optJSONObject("fas");
-        JSONObject n=p==null?null:p.optJSONObject("common");
-        return n==null?fallback:n.optString("common",fallback);
+        return p==null?fallback:p.optString("common",fallback);
     }
 
     private void seedCountries(){
@@ -322,7 +321,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void commonsImages(String query,Consumer<ArrayList<ImageInfo>> done){
-        String url="https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch="+enc(query+" filetype:bitmap")+"&gsrnamespace=6&gsrlimit=8&gsrsort=timestamp_desc&prop=imageinfo&iiprop=url%7Cextmetadata&iiurlwidth=1280&format=json&origin=*";
+        String url="https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch="+enc(query+" filetype:bitmap")+"&gsrnamespace=6&gsrlimit=8&gsrsort=create_timestamp_desc&prop=imageinfo&iiprop=url%7Cextmetadata&iiurlwidth=1280&format=json&origin=*";
         get(url,result->{
             ArrayList<ImageInfo> out=new ArrayList<>();
             if(result!=null)try{
@@ -483,7 +482,6 @@ public class MainActivity extends AppCompatActivity {
             row.addView(info,new LinearLayout.LayoutParams(0,-2,1));
             card.addView(row);
             card.setOnClickListener(v->{try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(article.url)));}catch(Exception ignored){}});
-            translate.setOnClickListener(v->{v.setOnClickListener(null);translateTitle(article,translated,translate);});
             newsBox.addView(card,margin(-1,-2,0,0,0,9));
             if(!article.image.isEmpty())Glide.with(this).load(article.image).centerCrop().into(photo);
             else commonsImages(article.title+" "+c.nameEnglish,imgs->{
