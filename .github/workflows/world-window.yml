@@ -1,0 +1,51 @@
+name: World Window Android APK
+
+on:
+  push:
+    branches: [world-window]
+    paths:
+      - 'world-window/**'
+      - '.github/workflows/world-window.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: world-window-apk-\${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Install Android 35
+        run: |
+          yes | sdkmanager --licenses
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Install Gradle 8.9
+        run: |
+          curl --retry 3 --retry-delay 2 -fL https://services.gradle.org/distributions/gradle-8.9-bin.zip -o "$RUNNER_TEMP/gradle.zip"
+          unzip -q "$RUNNER_TEMP/gradle.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/gradle-8.9/bin" >> "$GITHUB_PATH"
+      - name: Build debug APK
+        run: gradle -p world-window --no-daemon --stacktrace clean assembleDebug
+      - name: Rename APK
+        run: cp world-window/app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/WorldWindow-debug.apk"
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: world-window-debug-apk
+          path: \${{ runner.temp }}/WorldWindow-debug.apk
+          if-no-files-found: error
+          retention-days: 30
