@@ -27,12 +27,14 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-      - name: Install Android 35
+      - name: Verify preinstalled Android SDK
+        shell: bash
         run: |
-          yes | sdkmanager --licenses
-          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          set -euxo pipefail
+          test -n "$ANDROID_HOME"
+          test -d "$ANDROID_HOME/platforms/android-35"
+          test -x "$ANDROID_HOME/platform-tools/adb"
+          echo "Android SDK: $ANDROID_HOME"
       - name: Install Gradle 8.9
         run: |
           curl --retry 3 --retry-delay 2 -fL https://services.gradle.org/distributions/gradle-8.9-bin.zip -o "$RUNNER_TEMP/gradle.zip"
